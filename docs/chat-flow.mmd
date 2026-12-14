@@ -1,0 +1,46 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Noto Sans SC, Microsoft YaHei, sans-serif","fontSize":"14px","primaryColor":"#eaf7f2","primaryTextColor":"#123b36","primaryBorderColor":"#117c70","lineColor":"#7b9c96"}}}%%
+flowchart TD
+  START(["用户消息<br/>manual / suggestion_click / first_screen"]) --> MODE{"会话模式"}
+  MODE -- "人工已接管" --> HUMAN["保存人工回复<br/>Agent 静默"]
+  MODE -- "Agent" --> PRE["预处理<br/>归一化 · 敏感词 · 情绪识别 · 指代消解"]
+
+  PRE --> SENS{"敏感内容?"}
+  SENS -- "违法/违规" --> REFUSE["礼貌拒答"]
+  SENS -- "辱骂/垃圾" --> ESC
+  SENS -- "否" --> INTENT["意图识别<br/>规则兜底 + LLM few-shot<br/>输出 intent + slots"]
+
+  INTENT --> ROUTE{"意图 / 情绪分流"}
+  ROUTE -- "投诉 · 愤怒 · 转人工" --> ESC["转人工<br/>结构化摘要<br/>建单/更新工单 · 计算排位"]
+  ROUTE -- "售前 presale" --> PS["售前 Agent<br/>商品库召回 → 重排 → 阈值<br/>带 SKU 来源回答 / 拒答"]
+  ROUTE -- "售后 aftersale" --> AS["售后 Agent<br/>槽位校验 → 订单/物流<br/>政策检索 + 规则判断<br/>分步指引 / 大额转人工"]
+  ROUTE -- "工单 ticket" --> TK["工单 Agent<br/>分类 + 优先级<br/>建单 / 查询 / 补充"]
+  ROUTE -- "闲聊 chitchat" --> CH["FAQ 检索<br/>命中附 faq_id<br/>未命中礼貌引导"]
+
+  PS --> COMP
+  AS --> COMP
+  TK --> COMP
+  CH --> COMP
+  ESC --> COMP
+  REFUSE --> COMP
+  HUMAN --> SAVE
+
+  COMP["合规校验<br/>越界承诺硬拦截<br/>极限词软改写"] --> SUG{"是否生成猜你想问?"}
+  SUG -- "追问槽位 / 转人工 / 投诉 / 低置信 / 闲聊" --> EMPTY["suggestions = []"]
+  SUG -- "正常业务回复" --> BUILD["候选生成<br/>上下文 + 知识库 grounded<br/>去重 / 合规 / 最多 3 条"]
+  BUILD --> SAVE
+  EMPTY --> SAVE
+
+  SAVE["持久化<br/>用户消息(source) · 回复(meta)<br/>tools / citations / suggestions<br/>latency · 脱敏"] --> RESP(["返回 JSON / SSE<br/>meta + token + suggestions"])
+
+  RESP -. "用户点击建议" .-> START
+
+  classDef start fill:#117c70,stroke:#0d6a60,color:#ffffff,stroke-width:2px
+  classDef step fill:#eaf7f2,stroke:#117c70,color:#12423d
+  classDef decide fill:#fff4e6,stroke:#d99a2b,color:#6b4a10
+  classDef danger fill:#fdeeee,stroke:#c05a4a,color:#6b2a22
+  classDef suggest fill:#f1edfb,stroke:#7a5bb5,color:#3f2d66
+  class START,RESP start
+  class PRE,INTENT,PS,AS,TK,CH,SAVE,HUMAN step
+  class MODE,SENS,ROUTE,SUG decide
+  class REFUSE,ESC,EMPTY danger
+  class BUILD suggest

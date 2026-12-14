@@ -1,0 +1,29 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Noto Sans SC, Microsoft YaHei, sans-serif","fontSize":"14px","primaryColor":"#eaf7f2","primaryTextColor":"#123b36","primaryBorderColor":"#117c70","lineColor":"#7b9c96"}}}%%
+flowchart TD
+  START(["坐席打开会话<br/>点击「AI 辅助 / ✦」"]) --> LOAD["读取上下文<br/>最近消息 · 客户 · 订单 · 物流<br/>未完结工单 · 知识库"]
+  LOAD --> INTENT["识别当前诉求<br/>意图 · 情绪 · 关键词"]
+  INTENT --> RISK["风险评估<br/>投诉/愤怒 · SLA 超时<br/>退款中 · 高金额"]
+  LOAD --> FACTS["事实核验<br/>query_order · query_logistics<br/>政策/FAQ/商品检索"]
+  RISK --> DRAFT["生成 2~3 条推荐回复<br/>标准 / 安抚 / 简洁 / 补充<br/>标注订单或 policy_id"]
+  FACTS --> DRAFT
+  DRAFT --> ACTIONS["生成推荐操作<br/>查订单 · 查物流 · 查政策<br/>建工单 · 转人工 · 结束接待"]
+  FACTS --> QUALITY["质检建议<br/>先安抚 · 核对订单<br/>SLA · 高金额谨慎承诺"]
+  ACTIONS --> CHOICE{"坐席选择"}
+  CHOICE -- "采纳回复" --> ADOPT["填入输入框<br/>坐席编辑后发送"]
+  CHOICE -- "只读操作" --> RESULT["执行结果<br/>订单/物流/政策事实"]
+  CHOICE -- "写操作" --> UI["打开建单 / 转人工 / 结束接待"]
+  RESULT --> INSERT["一键插入回复<br/>坐席确认后发送"]
+  ADOPT --> SEND["坐席发送 / 结束接待"]
+  INSERT --> SEND
+  UI --> SEND
+  SEND --> SAVE["消息落库 · 工单事件<br/>建议来源与操作留痕"]
+  QUALITY --> DRAFT
+
+  classDef start fill:#117c70,stroke:#0d6a60,color:#fff,stroke-width:2px
+  classDef step fill:#eaf7f2,stroke:#117c70,color:#12423d
+  classDef decide fill:#fff4e6,stroke:#d99a2b,color:#6b4a10
+  classDef guard fill:#fdeeee,stroke:#c05a4a,color:#6b2a22
+  class START,SAVE start
+  class LOAD,INTENT,RISK,FACTS,DRAFT,ACTIONS,QUALITY,ADOPT,RESULT,INSERT,SEND step
+  class CHOICE decide
+  class UI guard

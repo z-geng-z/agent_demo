@@ -1,0 +1,36 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Noto Sans SC, Microsoft YaHei, sans-serif","fontSize":"15px","primaryColor":"#eaf7f2","primaryTextColor":"#123b36","primaryBorderColor":"#117c70","lineColor":"#7b9c96"}}}%%
+flowchart LR
+  START(["售后咨询"]) --> SLOT{"识别到订单号?"}
+  SLOT -- "否" --> RECENT{"账号下有最近订单?"}
+  RECENT -- "否" --> ASK["追问订单号<br/>（SG 开头）"]
+  RECENT -- "是" --> CONFIRM["提示按最近订单查询<br/>用户可更正"]
+  SLOT -- "是" --> AUTH
+  CONFIRM --> AUTH{"订单属于当前账号?"}
+  AUTH -- "否" --> PRIV["隐私拒答<br/>不跨账号查单"]
+  AUTH -- "是" --> ORDER["query_order<br/>状态 · 金额 · 商品 · 下单时间<br/>失败重试 ≤ 2 次"]
+  ORDER --> LOGI{"已发货 / 涉及物流?"}
+  LOGI -- "是" --> LOGISTICS["query_logistics<br/>承运商 · 轨迹 · 预计送达"]
+  LOGI -- "否" --> STATUS
+  LOGISTICS --> STATUS["按订单状态生成建议<br/>待付款 / 待发货 / 已发货<br/>已完成 / 退款中 / 已关闭"]
+  STATUS --> POLICY{"涉及退换 / 退款 / 运费 / 发票?"}
+  POLICY -- "否" --> ANSWER
+  POLICY -- "是" --> KB["政策检索<br/>Top2 条款 + policy_id"]
+  KB --> RULE["规则判断<br/>七天期限 · 运费承担<br/>退款时效 · 发票规则"]
+  RULE --> AMOUNT{"售后金额 ≥ 争议阈值?"}
+  AMOUNT -- "是" --> ESC["创建工单 + 转人工<br/>附带结构化摘要"]
+  AMOUNT -- "否" --> ANSWER["生成分步办理指引<br/>附政策来源"]
+  ESC --> COMP
+  ANSWER --> COMP
+  PRIV --> COMP
+  ASK --> COMP
+  COMP["合规校验<br/>越界承诺拦截"] --> OUT(["返回客户"])
+
+  classDef start fill:#117c70,stroke:#0d6a60,color:#fff,stroke-width:2px
+  classDef step fill:#eaf7f2,stroke:#117c70,color:#12423d
+  classDef decide fill:#fff4e6,stroke:#d99a2b,color:#6b4a10
+  classDef danger fill:#fdeeee,stroke:#c05a4a,color:#6b2a22
+  class START,OUT start
+  class ORDER,LOGISTICS,STATUS,KB,RULE,ANSWER,ESC,CONFIRM step
+  class SLOT,RECENT,AUTH,LOGI,POLICY,AMOUNT decide
+  class PRIV,ASK danger
+  class COMP step

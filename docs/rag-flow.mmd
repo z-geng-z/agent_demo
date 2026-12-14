@@ -1,0 +1,36 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Noto Sans SC, Microsoft YaHei, sans-serif","fontSize":"15px","primaryColor":"#e9f5f4","primaryTextColor":"#123b36","primaryBorderColor":"#2a9a87","lineColor":"#7b9c96"}}}%%
+flowchart LR
+  Q(["用户问题"]) --> RW["Query 改写<br/>会话历史 + 指代消解<br/>“这个/这款/这个订单”"]
+  RW --> RECALL["BM25 召回<br/>中文二元词 + 英文/数字<br/>过滤口语虚词<br/>候选 top10"]
+
+  subgraph SOURCE["知识源与索引"]
+    direction TB
+    P["商品知识库<br/>50 SKU / 476 切片"]
+    C["售后政策库<br/>36 条款 / 36 切片"]
+    F["FAQ 库<br/>72 问答 / 72 切片"]
+    IDX["indexer 切分<br/>详情 380 字 + 50 重叠<br/>参数按字段 · 政策按条款<br/>FAQ 一问一答"]
+    P --> IDX
+    C --> IDX
+    F --> IDX
+  end
+
+  IDX --> RECALL
+  RECALL --> RERANK["词法重排<br/>标题命中 · 关键词命中<br/>覆盖率 · 标题后缀"]
+  RERANK --> TOP3["Top3 可信片段"]
+  TOP3 --> TH{"最高分 ≥ 阈值?"}
+  TH -- "否" --> REFUSE["拒答 / 引导补充<br/>连续两次转人工"]
+  TH -- "是" --> CTX["拼装上下文<br/>SKU / policy_id / faq_id<br/>价格 · 库存 · 参数"]
+
+  CTX --> GEN["LLM grounded 生成<br/>只依据资料，不编造<br/>失败回退本地模板"]
+  GEN --> CHECK["合规校验<br/>越界承诺拦截"]
+  CHECK --> OUT["输出回答<br/>附来源引用<br/>反馈评测集"]
+  OUT --> EVAL["评测<br/>Recall@3 · MRR<br/>忠实度 / 拒答率"]
+
+  classDef q fill:#117c70,stroke:#0d6a60,color:#fff,stroke-width:2px
+  classDef step fill:#e9f5f4,stroke:#2a9a87,color:#123b36
+  classDef decide fill:#fff4e6,stroke:#d99a2b,color:#6b4a10
+  classDef danger fill:#fdeeee,stroke:#c05a4a,color:#6b2a22
+  class Q,OUT q
+  class RW,RECALL,RERANK,TOP3,CTX,GEN,CHECK,EVAL,P,C,F,IDX step
+  class TH decide
+  class REFUSE danger

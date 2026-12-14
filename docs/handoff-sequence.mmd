@@ -1,0 +1,31 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Noto Sans SC, Microsoft YaHei, sans-serif","fontSize":"15px","primaryColor":"#eaf7f2","primaryTextColor":"#123b36","primaryBorderColor":"#117c70","lineColor":"#7b9c96"}}}%%
+sequenceDiagram
+  autonumber
+  actor U as 用户
+  participant W as 工作台 / API
+  participant O as Agent 编排器
+  participant S as 摘要服务
+  participant T as 工单服务
+  participant H as 人工坐席
+
+  U->>W: 投诉 / 愤怒 / “转人工”
+  W->>O: answer_message(session, message)
+  O->>O: 预处理 + 意图识别
+  O->>S: build_summary(session)
+  S-->>O: 问题类别 / 订单 / 诉求 / 情绪 / 已尝试步骤
+  O->>T: create_ticket / escalate_human
+  T-->>O: ticket_id + 待接入队列
+  O-->>W: need_human = true<br/>queue_position = N
+  W-->>U: “已转接人工，当前排位第 N 位”
+
+  H->>W: 接管会话
+  W->>W: 会话状态 → 处理中
+  W-->>H: 历史消息 + 结构化摘要 + 订单/工单
+  H->>W: 人工回复
+  W-->>U: 客服消息（Agent 静默）
+  H->>W: 结束接待
+  W->>T: 关联工单 → 已解决
+  W->>W: 会话状态 → 在线
+  W-->>O: 交还 Agent
+
+  Note over O,H: 触发条件：投诉/愤怒、主动转人工、<br/>RAG 连续两次低置信、工具连续失败、金额 ≥ 阈值

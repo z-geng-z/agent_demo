@@ -1,0 +1,17 @@
+{"message":"羽绒服保暖吗","expected_intent":"presale","expected_tool":"search_product_kb","expected_contains":"SKU 21001","session_id":"S-1001"}
+{"message":"保温杯容量多少","expected_intent":"presale","expected_tool":"search_product_kb","expected_contains":"480ml","session_id":"S-1001"}
+{"message":"跑鞋是什么材质","expected_intent":"presale","expected_tool":"search_product_kb","expected_contains":"EVA","session_id":"S-1002"}
+{"message":"查一下订单 SG20261120001 物流","expected_intent":"aftersale","expected_tool":"query_logistics","expected_contains":"杭州转运中心","session_id":"S-1001"}
+{"message":"订单 SG20261117009 想退货","expected_intent":"aftersale","expected_tool":"search_policy_kb","expected_contains":"POL-RET-001","session_id":"S-1003"}
+{"message":"查一下订单 SG20261119028","expected_intent":"aftersale","expected_tool":"query_order","expected_contains":"当前账号","session_id":"S-1001"}
+{"message":"我要投诉，转人工","expected_intent":"complaint","expected_tool":"escalate_human","expected_contains":"人工客服","session_id":"S-1003"}
+{"message":"工单进度怎么样了","expected_intent":"ticket","expected_tool":"query_ticket","expected_contains":"工单号","session_id":"S-1003"}
+{"message":"帮我创建质量问题工单，商品坏了","expected_intent":"ticket","expected_tool":"create_ticket","expected_contains":"质量","session_id":"S-1003"}
+{"message":"你好","expected_intent":"chitchat","expected_tool":null,"expected_contains":"商品信息","session_id":"S-1001"}
+{"message":"退货怎么操作","expected_intent":"aftersale","expected_tool":"search_policy_kb","expected_contains":"POL-RET-001","session_id":"S-1003"}
+{"message":"退款多久到账","expected_intent":"aftersale","expected_tool":"search_policy_kb","expected_contains":"POL-REF-001","session_id":"S-1003"}
+{"message":"发票怎么开","expected_intent":"aftersale","expected_tool":"search_policy_kb","expected_contains":"POL-INV-001","session_id":"S-1003"}
+{"message":"优惠券可以叠加吗","expected_intent":"presale","expected_tool":"search_faq_kb","expected_contains":"FAQ-067","session_id":"S-1001"}
+{"message":"鞋码怎么选","expected_intent":"presale","expected_tool":"search_faq_kb","expected_contains":"FAQ-021","session_id":"S-1001"}
+{"message":"量子悬浮滑板多少钱","expected_intent":"presale","expected_tool":"search_product_kb","expected_contains":"没找到足够准确","session_id":"S-1001","expected_human":false}
+{"message":"你们太差了","expected_intent":"complaint","expected_tool":"escalate_human","expected_contains":"人工客服","session_id":"S-1001","expected_human":true}

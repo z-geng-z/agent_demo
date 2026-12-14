@@ -1,0 +1,77 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Noto Sans SC, Microsoft YaHei, sans-serif","fontSize":"13px","primaryColor":"#eaf7f2","primaryTextColor":"#123b36","primaryBorderColor":"#117c70","lineColor":"#7b9c96"}}}%%
+flowchart TB
+  subgraph L1["① 接入层"]
+    direction LR
+    BUYER["买家对话<br/>Web / H5 聊天"]
+    AGENT["客服工作台<br/>会话 · 工单 · AI 辅助"]
+    KBADMIN["知识运营<br/>检索 · 重建索引"]
+  end
+
+  subgraph L2["② 应用层 · FastAPI"]
+    direction LR
+    API["REST API<br/>chat / sessions / tickets<br/>knowledge / suggestions / copilot"]
+    SSE["SSE 流式<br/>meta + token + suggestions"]
+    PERSIST["持久化与脱敏<br/>messages · chat_logs · meta"]
+    STATS["统计与评测<br/>建议 CTR · 工单 SLA · 坐席工作量"]
+  end
+
+  subgraph L3["③ 对话与辅助服务"]
+    direction LR
+    ORCH["对话编排<br/>预处理 · 意图识别 · 场景分流"]
+    SUG["猜你想问<br/>候选生成 · grounded 校验<br/>去重 · 合规 · 数量裁剪"]
+    COP["坐席 Copilot<br/>风险识别 · 推荐回复<br/>推荐操作 · 知识依据 · 质检"]
+    TICKET["工单服务<br/>状态机 · SLA · 分派<br/>事件时间线 · 统计看板"]
+  end
+
+  subgraph L4["④ 能力层"]
+    direction LR
+    RAG["RAG 检索<br/>知识切分 · BM25 召回<br/>词法重排 · 阈值拒答"]
+    TOOLS["业务工具<br/>订单 · 物流 · 工单 · 转人工"]
+    GUARD["安全与合规<br/>输入敏感词 · 出口拦截<br/>极限词改写 · 隐私脱敏"]
+    LLM["LLM 适配<br/>few-shot 分类<br/>grounded 生成"]
+  end
+
+  subgraph L5["⑤ 数据层"]
+    direction LR
+    SQL[("SQLite 演示库<br/>客户 / 商品 / 订单 / 物流<br/>工单 / 工单事件 / 会话 / 消息 / 日志")]
+    SRC["知识源 JSON<br/>商品 50 SKU · 政策 36 条 · FAQ 72 条"]
+  end
+
+  BUYER --> API
+  AGENT --> API
+  KBADMIN --> API
+  API --> SSE
+  API --> ORCH
+  API --> SUG
+  API --> COP
+  API --> TICKET
+  API --> PERSIST
+  API --> STATS
+  ORCH --> RAG
+  ORCH --> TOOLS
+  ORCH --> GUARD
+  ORCH --> LLM
+  SUG --> RAG
+  SUG --> GUARD
+  COP --> RAG
+  COP --> TOOLS
+  COP --> TICKET
+  COP --> GUARD
+  TICKET --> SQL
+  PERSIST --> SQL
+  STATS --> SQL
+  RAG --> SRC
+  TOOLS --> SQL
+
+  classDef client fill:#eaf7f2,stroke:#117c70,color:#12423d,stroke-width:1.5px
+  classDef app fill:#fff4e6,stroke:#d99a2b,color:#6b4a10,stroke-width:1.5px
+  classDef service fill:#e8f1fb,stroke:#3b74b8,color:#1d3d66,stroke-width:1.5px
+  classDef guard fill:#fdeeee,stroke:#c05a4a,color:#6b2a22,stroke-width:1.5px
+  classDef kb fill:#e9f5f4,stroke:#2a9a87,color:#12423d,stroke-width:1.5px
+  classDef data fill:#f3eefb,stroke:#7a5bb5,color:#3f2d66,stroke-width:1.5px
+  class BUYER,AGENT,KBADMIN client
+  class API,SSE,PERSIST,STATS app
+  class ORCH,SUG,COP,TICKET service
+  class GUARD guard
+  class RAG,TOOLS,LLM kb
+  class SQL,SRC data

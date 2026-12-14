@@ -1,0 +1,35 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Noto Sans SC, Microsoft YaHei, sans-serif","fontSize":"14px","primaryColor":"#eaf7f2","primaryTextColor":"#123b36","primaryBorderColor":"#117c70","lineColor":"#7b9c96"}}}%%
+flowchart TD
+  ORIGIN(["工单来源<br/>手工新建 / Agent 自动建单 / 会话转人工"]) --> CREATE["创建工单<br/>标题 · 客户 · 会话 · 分类<br/>优先级 · 标签 · 关联订单"]
+  CREATE --> AUTO["自动路由<br/>分类 → 处理组<br/>优先级 → SLA 截止时间"]
+  AUTO --> WAIT["待处理"]
+  WAIT -- "接单 / 分派" --> PROG["处理中"]
+  WAIT -- "快速解决" --> RESOLVED["已解决"]
+  WAIT -- "关闭" --> CLOSED["已关闭"]
+  PROG -- "公开回复 / 内部备注" --> PROG
+  PROG -- "等待客户" --> CUST["待客户回复"]
+  CUST -- "客户回复 / 恢复处理" --> PROG
+  PROG -- "填写处理结果" --> RESOLVED
+  CUST -- "解决" --> RESOLVED
+  RESOLVED -- "关闭" --> CLOSED
+  RESOLVED -- "重开" --> PROG
+  CLOSED -- "重开" --> PROG
+  WAIT -. "SLA 到期" .-> OVERDUE["超时预警"]
+  PROG -. "SLA 到期" .-> OVERDUE
+  CUST -. "SLA 到期" .-> OVERDUE
+  WAIT --> EVENT["工单事件时间线<br/>创建/状态/分派/优先级/回复/备注/重开"]
+  PROG --> EVENT
+  CUST --> EVENT
+  RESOLVED --> EVENT
+  CLOSED --> EVENT
+  EVENT --> DASH["统计看板<br/>状态/分类/优先级/处理人<br/>SLA 达成率 · 近 7 天趋势"]
+
+  classDef start fill:#117c70,stroke:#0d6a60,color:#fff,stroke-width:2px
+  classDef step fill:#eaf7f2,stroke:#117c70,color:#12423d
+  classDef status fill:#e8f1fb,stroke:#3b74b8,color:#1d3d66
+  classDef danger fill:#fdeeee,stroke:#c05a4a,color:#6b2a22
+  classDef data fill:#f3eefb,stroke:#7a5bb5,color:#3f2d66
+  class ORIGIN,DASH start
+  class CREATE,AUTO,EVENT step
+  class WAIT,PROG,CUST,RESOLVED,CLOSED status
+  class OVERDUE danger

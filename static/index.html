@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f6f8"><title>拾光客服工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23117c70'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif'%3E时%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css?v=20261123m">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">时</div><div><strong>拾光商城</strong><span>客户服务中心</span></div></div>
+    <div class="workspace-title"><span class="live-dot"></span>客服工作台 <span class="env-tag">演示环境</span></div>
+    <div class="top-actions"><button class="icon-button" id="refresh" title="刷新数据" aria-label="刷新数据">↻</button><div class="agent-avatar">林</div><div class="agent-name">林晓 · 客服专员</div></div>
+  </header>
+  <main class="layout">
+    <aside class="rail" aria-label="主导航">
+      <button class="rail-item selected" id="sessions-nav" title="会话工作台" aria-label="会话工作台">▤</button>
+      <button class="rail-item" id="tickets-nav" title="工单管理" aria-label="工单管理">▣</button>
+      <button class="rail-item" id="kb-nav" title="知识库" aria-label="知识库">▧</button>
+      <div class="rail-spacer"></div><button class="rail-item" id="settings-nav" title="设置" aria-label="设置">⚙</button>
+    </aside>
+    <section class="inbox-pane">
+      <div class="pane-head"><div><h1>会话</h1><span class="muted" id="queue-caption">收件箱 · 全部渠道</span></div><button class="filter-button" id="filter-button" title="筛选">☷</button></div>
+      <div class="inbox-search"><span>⌕</span><input id="search" placeholder="搜索客户或会话" aria-label="搜索会话"></div>
+      <div class="inbox-tabs"><button class="active" data-filter="all">全部 <b id="count-all">0</b></button><button data-filter="待接入">待接入 <b id="count-waiting">0</b></button><button data-filter="处理中">处理中 <b id="count-active">0</b></button></div>
+      <div class="conversation-list" id="conversation-list"></div>
+      <div class="inbox-footer"><span class="live-dot" id="agent-status-dot"></span><span id="agent-status-label">工作状态：在线</span><button id="status-menu-button" title="切换工作状态">⌄</button></div>
+    </section>
+    <section class="chat-pane">
+      <div class="chat-header" id="chat-header"></div>
+      <div class="conversation-banner"><span class="banner-icon">✦</span><span>拾光智能助手已为您整理会话信息</span><button id="summary-toggle">查看摘要</button></div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <div class="suggestion-bar" id="suggestion-bar" hidden aria-label="猜你想问"></div>
+      <div class="composer-wrap">
+        <div class="composer-tools"><button id="copilot-button" title="坐席 Copilot 智能辅助">✦</button><button id="quick-reply-button" title="快捷回复">☷</button><button id="add-note-button" title="添加内部备注">▤</button><span class="tool-divider"></span><button id="transfer-human-button" title="转人工">⇄</button><span class="tool-hint">Enter 发送，Shift + Enter 换行</span></div>
+        <div class="composer"><textarea id="message-input" rows="2" placeholder="输入消息，或向智能助手咨询…"></textarea><button id="send-button" class="send-button" title="发送消息" aria-label="发送消息">↑</button></div>
+      </div>
+    </section>
+    <aside class="context-pane">
+      <div class="context-tabs"><button class="active">客户资料</button><button>订单信息</button><button>会话摘要</button><button class="copilot-tab">AI 辅助</button></div>
+      <div class="context-content" id="context-content"></div>
+    </aside>
+  </main>
+  <section class="kb-overlay" id="kb-overlay" hidden aria-label="知识库">
+    <div class="kb-dialog">
+      <header class="kb-header">
+        <div><div class="kb-eyebrow">KNOWLEDGE BASE</div><h2>知识库检索</h2><p>商品资料、售后政策与 FAQ 三类知识源，向量召回 + 重排演示</p></div>
+        <div class="kb-header-actions"><button class="kb-reload" id="kb-reload">重新索引</button><button class="kb-close" id="kb-close" aria-label="关闭知识库">×</button></div>
+      </header>
+      <div class="kb-stats" id="kb-stats"></div>
+      <div class="kb-toolbar">
+        <div class="kb-search"><span>⌕</span><input id="kb-search" placeholder="检索商品参数、退货政策或高频问题…" aria-label="搜索知识库"><button id="kb-search-button">检索</button></div>
+        <div class="kb-tabs" id="kb-tabs">
+          <button class="active" data-kb="all">全部</button>
+          <button data-kb="product">商品知识库</button>
+          <button data-kb="policy">售后政策库</button>
+          <button data-kb="faq">FAQ 库</button>
+        </div>
+      </div>
+      <div class="kb-body">
+        <aside class="kb-side">
+          <div class="kb-side-title" id="kb-side-title">知识条目</div>
+          <div class="kb-doc-list" id="kb-doc-list"></div>
+        </aside>
+        <div class="kb-results" id="kb-results"><div class="empty-state">输入关键词开始检索，例如“羽绒服 尺码”“七天无理由”“退款到账”。</div></div>
+      </div>
+    </div>
+  </section>
+  <section class="panel-overlay" id="ticket-overlay" hidden aria-label="工单中心">
+    <div class="panel-dialog ticket-workspace">
+      <header class="panel-header ticket-header">
+        <div><div class="kb-eyebrow">TICKET WORKSPACE</div><h2>工单工作台</h2><p>队列 · SLA · 分派 · 状态流转 · 沟通记录 · 数据看板</p></div>
+        <div class="ticket-header-actions">
+          <button class="kb-reload" id="ticket-refresh">刷新</button>
+          <button class="kb-reload" id="new-ticket-button">＋ 新建工单</button>
+          <button class="panel-close" id="ticket-close" aria-label="关闭工单中心">×</button>
+        </div>
+      </header>
+
+      <div class="ticket-kpis" id="ticket-summary"></div>
+
+      <div class="ticket-view-tabs">
+        <button class="active" data-ticket-view="queue">工单队列</button>
+        <button data-ticket-view="dashboard">数据看板</button>
+        <span class="ticket-caption" id="ticket-caption"></span>
+      </div>
+
+      <div class="ticket-queue-view" id="ticket-queue-view">
+        <div class="ticket-toolbar">
+          <input id="ticket-search" placeholder="搜索工单号 / 客户 / 标题 / 标签">
+          <select id="ticket-status-filter" aria-label="工单状态">
+            <option value="">全部状态</option>
+            <option value="open">全部未完结</option>
+            <option value="待处理">待处理</option>
+            <option value="处理中">处理中</option>
+            <option value="待客户回复">待客户回复</option>
+            <option value="已解决">已解决</option>
+            <option value="已关闭">已关闭</option>
+          </select>
+          <select id="ticket-category-filter" aria-label="工单分类">
+            <option value="">全部分类</option>
+            <option>投诉</option><option>退款退货</option><option>物流</option>
+            <option>质量</option><option>发票</option><option>其他</option>
+          </select>
+          <select id="ticket-priority-filter" aria-label="工单优先级">
+            <option value="">全部优先级</option>
+            <option value="1">P1 紧急</option><option value="2">P2 高</option>
+            <option value="3">P3 普通</option><option value="4">P4 低</option>
+          </select>
+          <select id="ticket-assignee-filter" aria-label="处理人">
+            <option value="">全部处理人</option>
+            <option value="未分配">未分配</option><option>林晓</option><option>周敏</option><option>陈嘉</option><option>王磊</option>
+          </select>
+          <label class="ticket-overdue-toggle"><input type="checkbox" id="ticket-overdue-filter"> 只看超时</label>
+        </div>
+        <div class="ticket-workspace-body">
+          <div class="ticket-list-pane">
+            <div class="ticket-list" id="ticket-list"></div>
+            <div class="ticket-pagination" id="ticket-pagination"></div>
+          </div>
+          <div class="ticket-detail-pane" id="ticket-detail">
+            <div class="empty-state">选择左侧工单查看详情、SLA、沟通记录与处理操作。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticket-dashboard-view" id="ticket-dashboard-view" hidden></div>
+    </div>
+  </section>
+  <section class="panel-overlay" id="settings-overlay" hidden aria-label="设置">
+    <div class="panel-dialog settings-dialog">
+      <header class="panel-header">
+        <div><div class="kb-eyebrow">SETTINGS</div><h2>工作台设置</h2><p>运行环境、模型配置与知识库状态</p></div>
+        <button class="panel-close" id="settings-close" aria-label="关闭设置">×</button>
+      </header>
+      <div class="settings-body" id="settings-body"></div>
+    </div>
+  </section>
+  <div class="modal-overlay" id="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal-header"><h3 id="modal-title">操作</h3><button class="panel-close" id="modal-close" aria-label="关闭">×</button></header>
+      <div class="modal-body" id="modal-body"></div>
+      <footer class="modal-footer"><button class="ghost-button" id="modal-cancel">取消</button><button class="primary-button" id="modal-submit">确定</button></footer>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/app.js?v=20261123m" defer></script>
+</body>
+</html>
